@@ -1,0 +1,1312 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  <meta name="theme-color" content="#1e3a8a">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="UTKALA Physics">
+  <title>UTKALA PHYSICS – Fee Management</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <style>
+    :root {
+      --primary: #1d4ed8;
+      --primary-dark: #1e3a8a;
+      --primary-soft: #eff6ff;
+      --success: #15803d;
+      --success-bg: #dcfce7;
+      --danger: #b91c1c;
+      --danger-bg: #fee2e2;
+      --warn: #b45309;
+      --warn-bg: #fef3c7;
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --radius: 16px;
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+    body {
+      margin: 0;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      /* Keep bottom region completely empty for Netlify banner */
+      padding-bottom: 120px;
+    }
+
+    /* Sticky Top Header + Navigation */
+    .sticky-header-wrap {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      box-shadow: 0 4px 14px rgba(15, 23, 42, 0.1);
+    }
+
+    .topbar {
+      background: linear-gradient(135deg, var(--primary-dark), var(--primary));
+      color: #fff;
+      padding: 12px 14px;
+    }
+    .topbar-inner {
+      max-width: 640px;
+      margin: 0 auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+    .brand h1 { margin: 0; font-size: 1.02rem; font-weight: 800; letter-spacing: 0.3px; }
+    .brand p { margin: 2px 0 0; font-size: 0.7rem; opacity: 0.88; }
+
+    .topbar-actions { display: flex; gap: 6px; align-items: center; }
+    .btn-top {
+      background: rgba(255,255,255,0.16);
+      border: 1px solid rgba(255,255,255,0.28);
+      color: #fff;
+      border-radius: 10px;
+      padding: 7px 10px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .btn-top.logout { background: rgba(220, 38, 38, 0.28); border-color: rgba(254, 202, 202, 0.45); }
+
+    /* Top Navigation Bar (5 Tabs) */
+    .top-nav {
+      background: rgba(255, 255, 255, 0.98);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+      padding: 6px 6px;
+    }
+    .top-nav-inner {
+      max-width: 640px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 3px;
+    }
+    .nav-btn {
+      position: relative;
+      border: none;
+      background: transparent;
+      padding: 6px 2px;
+      border-radius: 10px;
+      color: var(--muted);
+      font-size: 0.63rem;
+      font-weight: 600;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+      cursor: pointer;
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+    .nav-btn .icon { font-size: 1.1rem; line-height: 1; }
+    .nav-btn.active { color: var(--primary); background: var(--primary-soft); font-weight: 700; }
+    .nav-badge {
+      position: absolute;
+      top: 1px;
+      right: 8%;
+      background: #dc2626;
+      color: #fff;
+      font-size: 0.58rem;
+      font-weight: 800;
+      padding: 1px 5px;
+      border-radius: 999px;
+      display: none;
+    }
+    .nav-badge.blue { background: #2563eb; }
+
+    .container { max-width: 640px; margin: 0 auto; padding: 14px 14px 20px; }
+
+    /* Login Lock Screen (Positioned cleanly at top, bottom left empty) */
+    #loginScreen {
+      max-width: 420px;
+      margin: 24px auto 0;
+      padding: 0 14px;
+    }
+    .login-card {
+      background: #fff;
+      border-radius: 20px;
+      padding: 24px 20px;
+      box-shadow: 0 10px 30px rgba(15, 23, 42, 0.08);
+      border: 1px solid var(--border);
+    }
+    .login-badge {
+      width: 52px;
+      height: 52px;
+      border-radius: 14px;
+      background: linear-gradient(135deg, var(--primary-dark), var(--primary));
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.5rem;
+      margin: 0 auto 12px;
+    }
+    .login-title { text-align: center; margin: 0; font-size: 1.15rem; font-weight: 800; color: var(--text); }
+    .login-sub { text-align: center; margin: 4px 0 18px; font-size: 0.78rem; color: var(--muted); }
+
+    .segment-wrap {
+      background: #e2e8f0;
+      padding: 4px;
+      border-radius: 14px;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 4px;
+      margin-bottom: 14px;
+    }
+    .segment-btn {
+      border: none;
+      background: transparent;
+      padding: 9px 6px;
+      border-radius: 10px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: #475569;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .segment-btn.active {
+      background: #fff;
+      color: var(--primary);
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.08);
+    }
+
+    .card {
+      background: var(--card);
+      border-radius: var(--radius);
+      padding: 16px;
+      margin-bottom: 14px;
+      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.05);
+      border: 1px solid rgba(226, 232, 240, 0.8);
+    }
+
+    .hero-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+    .hero-title { font-size: 0.75rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.6px; color: var(--primary); }
+    .pill { font-size: 0.7rem; font-weight: 700; padding: 4px 10px; border-radius: 999px; background: var(--primary-soft); color: var(--primary); }
+
+    .kpi-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 14px; }
+    .kpi-box { background: #f8fafc; border-radius: 12px; padding: 10px 6px; text-align: center; border: 1px solid var(--border); }
+    .kpi-label { font-size: 0.63rem; font-weight: 700; text-transform: uppercase; color: var(--muted); margin-bottom: 4px; }
+    .kpi-val { font-size: 1rem; font-weight: 800; color: var(--text); }
+    .kpi-box.month .kpi-val { color: var(--primary); }
+    .kpi-box.backlog .kpi-val { color: var(--danger); }
+    .kpi-box.total { background: #eff6ff; border-color: #bfdbfe; }
+
+    .progress-meta { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 6px; font-size: 0.82rem; }
+    .collected-text { font-weight: 700; color: var(--success); }
+    .pct-text { font-weight: 800; color: var(--text); }
+    .progress-track { height: 11px; background: #e2e8f0; border-radius: 999px; overflow: hidden; }
+    .progress-fill { height: 100%; width: 0%; background: linear-gradient(90deg, #16a34a, #22c55e); border-radius: 999px; transition: width 0.6s ease; }
+
+    .year-split { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 14px; padding-top: 12px; border-top: 1px dashed var(--border); }
+    .split-item { background: #f8fafc; padding: 10px; border-radius: 12px; font-size: 0.75rem; }
+    .split-item strong { display: block; color: var(--text); margin-bottom: 3px; }
+    .split-num { font-weight: 700; color: var(--success); }
+    .split-sub { font-size: 0.66rem; color: var(--muted); margin-top: 3px; display: block; }
+
+    .section-head { display: flex; justify-content: space-between; align-items: center; margin: 16px 2px 10px; }
+    .section-head h2 { margin: 0; font-size: 0.88rem; font-weight: 800; display: flex; align-items: center; gap: 6px; }
+    .section-head span.sub { font-size: 0.72rem; color: var(--muted); font-weight: 500; }
+
+    .search-box, .form-input, .select-input {
+      width: 100%;
+      padding: 11px 13px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: #fff;
+      font-size: 0.9rem;
+      font-family: inherit;
+      color: var(--text);
+      outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+    .form-input[readonly] {
+      background: #f1f5f9;
+      color: #475569;
+      cursor: not-allowed;
+    }
+    .search-box { margin-bottom: 12px; }
+    .search-box:focus, .form-input:focus, .select-input:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(29, 78, 216, 0.12);
+    }
+
+    .form-group { margin-bottom: 14px; }
+    .form-label { display: block; font-size: 0.82rem; font-weight: 700; color: var(--text); margin-bottom: 5px; }
+    .form-label .req { color: #dc2626; margin-left: 2px; }
+    .form-help { font-size: 0.72rem; color: var(--muted); margin-bottom: 6px; }
+    .locked-hint { font-size: 0.7rem; color: var(--success); font-weight: 600; margin-top: 4px; }
+    .radio-grid { display: flex; flex-wrap: wrap; gap: 8px; }
+    .radio-pill {
+      flex: 1;
+      min-width: 90px;
+      text-align: center;
+      padding: 10px 12px;
+      border-radius: 12px;
+      border: 1.5px solid var(--border);
+      background: #f8fafc;
+      font-size: 0.84rem;
+      font-weight: 600;
+      color: #334155;
+      cursor: pointer;
+    }
+    .radio-pill.selected { background: var(--primary-soft); border-color: var(--primary); color: var(--primary); }
+    .btn-submit {
+      width: 100%;
+      padding: 14px;
+      border-radius: 14px;
+      border: none;
+      background: linear-gradient(135deg, var(--primary-dark), var(--primary));
+      color: #fff;
+      font-size: 0.95rem;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 4px 12px rgba(29, 78, 216, 0.25);
+      margin-top: 6px;
+    }
+    .btn-submit:disabled { opacity: 0.6; cursor: not-allowed; }
+
+    .receipt-box {
+      background: #f8fafc;
+      border: 1px dashed #94a3b8;
+      border-radius: 12px;
+      padding: 12px;
+      font-family: monospace;
+      font-size: 0.78rem;
+      white-space: pre-wrap;
+      color: #0f172a;
+      margin: 12px 0;
+    }
+
+    .msg-preview {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 9px 11px;
+      font-size: 0.75rem;
+      color: #334155;
+      margin-top: 9px;
+      line-height: 1.45;
+      white-space: pre-wrap;
+    }
+
+    .chips { display: flex; gap: 6px; margin-bottom: 12px; flex-wrap: wrap; }
+    .chip { border: 1px solid var(--border); background: #fff; color: #475569; padding: 5px 11px; border-radius: 999px; font-size: 0.72rem; font-weight: 600; cursor: pointer; }
+    .chip.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+
+    .legend { display: flex; gap: 6px; margin-bottom: 12px; flex-wrap: wrap; }
+    .badge { display: inline-block; padding: 4px 9px; border-radius: 999px; font-size: 0.68rem; font-weight: 700; }
+    .badge-critical { background: #dc2626; color: #fff; }
+    .badge-high { background: #ea580c; color: #fff; }
+    .badge-medium { background: #facc15; color: #1e293b; }
+    .badge-info { background: #dbeafe; color: #1e40af; }
+    .badge-paid { background: var(--success-bg); color: var(--success); }
+    .badge-pending { background: var(--warn-bg); color: var(--warn); }
+    .badge-year { background: #f1f5f9; color: #334155; border: 1px solid var(--border); font-weight: 600; }
+
+    .item-card { background: #fff; border-radius: 14px; padding: 13px 14px; margin-bottom: 10px; box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04); border: 1px solid var(--border); }
+    .item-card.critical { border-left: 5px solid #dc2626; background: #fff5f5; }
+    .item-card.high { border-left: 5px solid #ea580c; background: #fffaf5; }
+    .item-card.medium { border-left: 5px solid #eab308; }
+    .item-card.info { border-left: 5px solid #2563eb; }
+    .item-card.roster { border-left: 4px solid var(--primary); }
+    .item-card.sent-done { opacity: 0.64; border-left-color: #16a34a; background: #f8fafc; }
+
+    .item-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
+    .student-link { font-size: 0.92rem; font-weight: 700; color: var(--primary); cursor: pointer; text-decoration: none; display: inline-block; }
+    .student-meta { font-size: 0.74rem; color: var(--muted); margin-top: 2px; }
+
+    .item-actions { display: flex; justify-content: space-between; align-items: center; margin-top: 10px; padding-top: 9px; border-top: 1px solid rgba(15, 23, 42, 0.07); gap: 6px; flex-wrap: wrap; }
+    .action-btns { display: flex; gap: 6px; flex-wrap: wrap; }
+    .btn-sm { text-decoration: none; font-size: 0.73rem; font-weight: 700; padding: 6px 10px; border-radius: 8px; display: inline-flex; align-items: center; gap: 4px; border: none; cursor: pointer; }
+    .btn-call { background: #fee2e2; color: #b91c1c; }
+    .btn-wa { background: #dcfce7; color: #15803d; }
+    .btn-sms { background: #e0e7ff; color: #3730a3; }
+    .btn-copy { background: var(--primary-soft); color: var(--primary); }
+    .btn-done { background: #f1f5f9; color: #475569; border: 1px solid #cbd5e1; }
+    .btn-done.checked { background: #dcfce7; color: #15803d; border-color: #86efac; }
+
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.82rem; }
+    th { text-align: left; font-size: 0.68rem; text-transform: uppercase; color: var(--muted); padding: 8px 6px; border-bottom: 1px solid var(--border); }
+    td { padding: 10px 6px; border-bottom: 1px solid #f1f5f9; vertical-align: middle; }
+    tr:last-child td { border-bottom: none; }
+    .text-right { text-align: right; }
+
+    .next-due-banner { background: var(--warn-bg); color: #78350f; border-radius: 12px; padding: 10px 14px; display: flex; justify-content: space-between; align-items: center; margin-top: 10px; font-size: 0.82rem; }
+
+    .loader-wrap { text-align: center; padding: 48px 16px; color: var(--muted); }
+    .spinner { width: 34px; height: 34px; border: 3px solid #cbd5e1; border-top-color: var(--primary); border-radius: 50%; animation: spin 0.8s linear infinite; margin: 0 auto 12px; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .empty-state { text-align: center; padding: 26px 16px; color: var(--muted); font-size: 0.85rem; background: #fff; border-radius: 14px; border: 1px dashed var(--border); }
+    .error-banner { background: var(--danger-bg); color: var(--danger); padding: 12px 14px; border-radius: 12px; font-size: 0.82rem; font-weight: 600; margin-bottom: 14px; display: none; }
+    .view { display: none; }
+    .view.active { display: block; }
+  </style>
+</head>
+<body>
+
+  <!-- LOGIN LOCK SCREEN -->
+  <div id="loginScreen" style="display:none;">
+    <div class="login-card">
+      <div class="login-badge">🔐</div>
+      <h1 class="login-title">UTKALA PHYSICS</h1>
+      <p class="login-sub">Mentor Sign-In • Authorized Staff Only</p>
+
+      <div id="loginError" class="error-banner"></div>
+
+      <form id="loginForm" onsubmit="handleLogin(event)">
+        <div class="form-group">
+          <label class="form-label">Mentor Email <span class="req">*</span></label>
+          <input type="email" id="loginEmail" class="form-input" placeholder="mentor@gmail.com" autocomplete="username" required>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Security PIN <span class="req">*</span></label>
+          <input type="password" id="loginPin" class="form-input" inputmode="numeric" placeholder="Enter your PIN" autocomplete="current-password" required>
+        </div>
+        <button type="submit" id="btnLogin" class="btn-submit">Sign In Securely</button>
+      </form>
+
+      <div style="text-align:center; font-size:0.7rem; color:var(--muted); margin-top:14px;">
+        7-day encrypted session • 5 wrong PIN attempts lock for 10 min
+      </div>
+    </div>
+  </div>
+
+  <!-- MAIN AUTHENTICATED APP -->
+  <div id="appShell" style="display:none;">
+    <div class="sticky-header-wrap">
+      <header class="topbar">
+        <div class="topbar-inner">
+          <div class="brand">
+            <h1>UTKALA PHYSICS</h1>
+            <p id="syncStatus">Student Fee Analytics</p>
+          </div>
+          <div class="topbar-actions">
+            <button class="btn-top" onclick="refreshAll()">↻ Refresh</button>
+            <button class="btn-top logout" onclick="logoutMentor()">Sign Out</button>
+          </div>
+        </div>
+      </header>
+
+      <nav class="top-nav">
+        <div class="top-nav-inner">
+          <button class="nav-btn active" id="nav-overview" onclick="switchView('overview')">
+            <span class="icon">📊</span><span>Overview</span>
+          </button>
+          <button class="nav-btn" id="nav-reminders" onclick="switchView('reminders')">
+            <span class="icon">🔔</span><span>Remind</span>
+            <span class="nav-badge blue" id="navReminderBadge">0</span>
+          </button>
+          <button class="nav-btn" id="nav-defaulters" onclick="switchView('defaulters')">
+            <span class="icon">⚠️</span><span>Defaulters</span>
+            <span class="nav-badge" id="navDefaulterBadge">0</span>
+          </button>
+          <button class="nav-btn" id="nav-profile" onclick="switchView('profile')">
+            <span class="icon">👤</span><span>Profiles</span>
+          </button>
+          <button class="nav-btn" id="nav-collect" onclick="switchView('collect')">
+            <span class="icon">➕</span><span>Collect</span>
+          </button>
+        </div>
+      </nav>
+    </div>
+
+    <main class="container">
+      <div id="errorBanner" class="error-banner"></div>
+
+      <!-- Year Filter (Hidden on Collect tab) -->
+      <div class="segment-wrap" id="yearFilter">
+        <button class="segment-btn active" onclick="applyYearFilter('All', this)">Combined</button>
+        <button class="segment-btn" onclick="applyYearFilter('+2 1st Year', this)">+2 1st Yr</button>
+        <button class="segment-btn" onclick="applyYearFilter('+2 2nd Year', this)">+2 2nd Yr</button>
+      </div>
+
+      <div id="globalLoader" class="loader-wrap">
+        <div class="spinner"></div>
+        <div style="font-size:0.85rem; font-weight:500;">Syncing live fee data...</div>
+      </div>
+
+      <!-- VIEW 1: OVERVIEW -->
+      <section id="view-overview" class="view">
+        <div class="card">
+          <div class="hero-header">
+            <span class="hero-title" id="monthHeader">MONTHLY TARGETS</span>
+            <span class="pill" id="filterBadge">Combined</span>
+          </div>
+
+          <div class="kpi-grid">
+            <div class="kpi-box month"><div class="kpi-label">This Month</div><div class="kpi-val">₹<span id="stat-thisMonth">0</span></div></div>
+            <div class="kpi-box backlog"><div class="kpi-label">Net Backlog</div><div class="kpi-val">₹<span id="stat-overdue">0</span></div></div>
+            <div class="kpi-box total"><div class="kpi-label">Total Target</div><div class="kpi-val">₹<span id="stat-totalTarget">0</span></div></div>
+          </div>
+
+          <div class="progress-meta">
+            <span class="collected-text">Collected: ₹<span id="stat-collected">0</span></span>
+            <span class="pct-text" id="stat-pctText">0%</span>
+          </div>
+          <div class="progress-track"><div id="stat-progressBar" class="progress-fill"></div></div>
+
+          <div id="combinedBreakdown" class="year-split">
+            <div class="split-item">
+              <strong>+2 1st Year</strong>
+              <span class="split-num">₹<span id="yr1-coll">0</span></span> / ₹<span id="yr1-tgt">0</span> (<span id="yr1-pct">0</span>%)
+              <span class="split-sub">Month: ₹<span id="yr1-tm">0</span> + Backlog: ₹<span id="yr1-ov">0</span></span>
+            </div>
+            <div class="split-item">
+              <strong>+2 2nd Year</strong>
+              <span class="split-num">₹<span id="yr2-coll">0</span></span> / ₹<span id="yr2-tgt">0</span> (<span id="yr2-pct">0</span>%)
+              <span class="split-sub">Month: ₹<span id="yr2-tm">0</span> + Backlog: ₹<span id="yr2-ov">0</span></span>
+            </div>
+          </div>
+        </div>
+
+        <div class="section-head">
+          <h2>📅 This Month's Target Roster (<span id="targetCount">0</span>)</h2>
+        </div>
+        <div class="chips" id="rosterChips">
+          <button class="chip active" onclick="filterRoster('All', this)">All</button>
+          <button class="chip" onclick="filterRoster('Pending', this)">Pending</button>
+          <button class="chip" onclick="filterRoster('Paid', this)">Paid</button>
+        </div>
+        <div id="targetList"></div>
+      </section>
+
+      <!-- VIEW 2: UPCOMING DUE REMINDERS (10, 7, 3, 2, 1 DAYS) -->
+      <section id="view-reminders" class="view">
+        <div class="section-head" style="margin-top:4px;">
+          <h2 style="color:var(--primary);">🔔 Due Date Reminders (<span id="reminderCount">0</span>)</h2>
+          <span class="sub">10 / 7 / 3 / 2 / 1 Days</span>
+        </div>
+
+        <div class="chips" id="reminderChips">
+          <button class="chip active" onclick="filterReminders('Milestones', this)">Today's Triggers</button>
+          <button class="chip" onclick="filterReminders('All10', this)">All ≤10d</button>
+          <button class="chip" onclick="filterReminders('1', this)">1 Day</button>
+          <button class="chip" onclick="filterReminders('2', this)">2 Days</button>
+          <button class="chip" onclick="filterReminders('3', this)">3 Days</button>
+          <button class="chip" onclick="filterReminders('7', this)">7 Days</button>
+          <button class="chip" onclick="filterReminders('10', this)">10 Days</button>
+        </div>
+
+        <div id="reminderList"></div>
+      </section>
+
+      <!-- VIEW 3: DEFAULTERS WITH IMMEDIATE ODIA REMINDER MESSAGES -->
+      <section id="view-defaulters" class="view">
+        <div class="section-head" style="margin-top:4px;">
+          <h2 style="color:var(--danger);">⚠️ Overdue Defaulters (<span id="defaulterCount">0</span>)</h2>
+          <span class="sub">High to Low • Instant Reminder</span>
+        </div>
+        <div class="legend">
+          <span class="badge badge-critical">₹20k+ Critical</span>
+          <span class="badge badge-high">₹10k–19.9k High</span>
+          <span class="badge badge-medium">&lt;₹10k Standard</span>
+        </div>
+        <input type="search" id="defaulterSearch" class="search-box" placeholder="Search defaulter by name or ID..." oninput="renderDefaulterList()">
+        <div id="defaulterList"></div>
+      </section>
+
+      <!-- VIEW 4: PROFILES -->
+      <section id="view-profile" class="view">
+        <div class="card" style="padding:14px;">
+          <label for="studentSelect" style="display:block; font-size:0.78rem; font-weight:700; color:var(--muted); margin-bottom:6px;">
+            STUDENT PROFILE (<span id="lookupFilterLabel">Combined</span>)
+          </label>
+          <input type="search" id="studentSearch" class="search-box" style="margin-bottom:8px;" placeholder="Type name or ID to filter list..." oninput="filterStudentDropdown()">
+          <select id="studentSelect" class="select-input" onchange="loadIndividualProfile()">
+            <option value="">-- Choose Student --</option>
+          </select>
+        </div>
+
+        <div id="profileLoader" class="loader-wrap" style="display:none; padding:28px 0;">
+          <div class="spinner"></div>
+          <div style="font-size:0.82rem;">Loading student ledger...</div>
+        </div>
+
+        <div id="profileContent" style="display:none;">
+          <div class="card">
+            <div class="item-top" style="margin-bottom:12px;">
+              <div>
+                <div style="font-size:1.05rem; font-weight:800; color:var(--primary);" id="i-name">Student Name</div>
+                <div class="student-meta"><span id="i-id">STU-2026-000</span> • Parent: <strong id="i-parent">Name</strong></div>
+              </div>
+              <span class="badge badge-year" id="i-year">+2 1st Year</span>
+            </div>
+            <div class="kpi-grid" style="margin-bottom:10px;">
+              <div class="kpi-box"><div class="kpi-label">Total Fee</div><div class="kpi-val">₹<span id="i-total">0</span></div></div>
+              <div class="kpi-box" style="background:var(--success-bg); border-color:#bbf7d0;"><div class="kpi-label" style="color:var(--success);">Paid</div><div class="kpi-val" style="color:var(--success);">₹<span id="i-paid">0</span></div></div>
+              <div class="kpi-box" style="background:var(--danger-bg); border-color:#fecaca;"><div class="kpi-label" style="color:var(--danger);">Balance</div><div class="kpi-val" style="color:var(--danger);">₹<span id="i-balance">0</span></div></div>
+            </div>
+            <div class="next-due-banner">
+              <div><strong>Next Due:</strong> <span id="i-nextDate">-</span></div>
+              <strong style="font-size:0.95rem;">₹<span id="i-nextAmount">0</span></strong>
+            </div>
+            <div class="item-actions" id="i-contactBar"></div>
+          </div>
+
+          <div class="card">
+            <div class="hero-title" style="margin-bottom:10px;">📅 Installment Schedule</div>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>#</th><th>Due Date</th><th>Target</th><th class="text-right">Status</th></tr></thead>
+                <tbody id="i-scheduleBody"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="hero-title" style="margin-bottom:10px; color:var(--muted);">💳 Payment History</div>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>Date</th><th>Mode</th><th>Remarks</th><th class="text-right">Amount</th></tr></thead>
+                <tbody id="i-historyBody"></tbody>
+              </table>
+            </div>
+            <div id="i-noHistory" class="empty-state" style="display:none; margin-top:8px;">No payments recorded yet.</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 5: COLLECT FEE (LOCKED TO SIGNED-IN MENTOR EMAIL) -->
+      <section id="view-collect" class="view">
+        <div id="formLoader" class="loader-wrap" style="display:none;">
+          <div class="spinner"></div>
+          <div style="font-size:0.84rem;">Syncing live Google Form fields...</div>
+        </div>
+
+        <div id="collectFormCard" class="card" style="display:none;">
+          <div class="hero-header">
+            <span class="hero-title" id="liveFormTitle">FEE COLLECTION REGISTER</span>
+            <span class="pill">🔒 Verified Mentor</span>
+          </div>
+          <p id="liveFormDesc" style="font-size:0.78rem; color:var(--muted); margin:0 0 14px;"></p>
+
+          <form id="dynamicFeeForm" onsubmit="handleFeeSubmit(event)">
+            <div id="dynamicFieldsContainer"></div>
+            <button type="submit" id="btnSubmitFee" class="btn-submit">Record Payment & Generate Receipt</button>
+          </form>
+        </div>
+
+        <div id="receiptSuccessCard" class="card" style="display:none; border-left:5px solid #16a34a;">
+          <div style="font-size:1rem; font-weight:800; color:var(--success); margin-bottom:4px;">✅ Payment Recorded Successfully!</div>
+          <div style="font-size:0.78rem; color:var(--muted);">Receipt emailed to your mentor email & utkalaphysics@gmail.com.</div>
+          <div id="generatedReceiptText" class="receipt-box"></div>
+          <div class="action-btns" style="justify-content:space-between; margin-top:10px;">
+            <button class="btn-sm btn-copy" onclick="copyReceiptText()">📋 Copy Receipt</button>
+            <a id="waReceiptLink" href="#" target="_blank" class="btn-sm btn-wa">💬 Share on WhatsApp</a>
+            <button class="btn-sm" style="background:#e2e8f0; color:#334155;" onclick="resetCollectForm()">+ New Entry</button>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    const API_URL = "https://script.google.com/macros/s/AKfycbwEKAShZzVPwtCRHsZscUJhj4ph-hOK_j0Qk30b___pdyN5FTjoZO6ufUJk8KnQurjR/exec";
+
+    const AUTH_TOKEN_KEY = "utkala_auth_token";
+    const AUTH_MENTOR_KEY = "utkala_auth_mentor";
+
+    let currentYearFilter = "All";
+    let currentView = "overview";
+    let currentRosterStatus = "All";
+    let currentReminderFilter = "Milestones";
+    let dashboardData = null;
+    let formSchema = null;
+
+    // =========================================================
+    // AUTHENTICATION & 7-DAY SIGNED SESSION MANAGEMENT
+    // =========================================================
+    function getAuthToken() { return localStorage.getItem(AUTH_TOKEN_KEY) || ""; }
+    function getAuthMentor() {
+      try { return JSON.parse(localStorage.getItem(AUTH_MENTOR_KEY) || "null"); }
+      catch { return null; }
+    }
+
+    function showLoginScreen(message) {
+      document.getElementById("appShell").style.display = "none";
+      document.getElementById("loginScreen").style.display = "block";
+      const errEl = document.getElementById("loginError");
+      if (message) {
+        errEl.textContent = message;
+        errEl.style.display = "block";
+      } else {
+        errEl.style.display = "none";
+      }
+      document.getElementById("loginPin").value = "";
+    }
+
+    function showAppShell() {
+      document.getElementById("loginScreen").style.display = "none";
+      document.getElementById("appShell").style.display = "block";
+      const m = getAuthMentor();
+      if (m) {
+        document.getElementById("syncStatus").textContent = `Signed in: ${m.name || m.email}`;
+      }
+    }
+
+    function logoutMentor(reason) {
+      localStorage.removeItem(AUTH_TOKEN_KEY);
+      localStorage.removeItem(AUTH_MENTOR_KEY);
+      dashboardData = null;
+      formSchema = null;
+      showLoginScreen(reason || "");
+    }
+
+    window.addEventListener("DOMContentLoaded", () => {
+      if (getAuthToken() && getAuthMentor()) {
+        showAppShell();
+        fetchDashboardData("All");
+      } else {
+        showLoginScreen("");
+      }
+    });
+
+    async function handleLogin(e) {
+      e.preventDefault();
+      const email = document.getElementById("loginEmail").value.trim().toLowerCase();
+      const pin = document.getElementById("loginPin").value.trim();
+      const errEl = document.getElementById("loginError");
+      const btn = document.getElementById("btnLogin");
+
+      errEl.style.display = "none";
+      btn.disabled = true;
+      btn.textContent = "Verifying...";
+
+      try {
+        const res = await fetch(API_URL, {
+          method: "POST",
+          redirect: "follow",
+          credentials: "omit",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({ action: "login", email: email, pin: pin })
+        });
+        const data = await res.json();
+        if (!data.success) {
+          throw new Error(data.error || "Invalid email or PIN.");
+        }
+        localStorage.setItem(AUTH_TOKEN_KEY, data.token);
+        localStorage.setItem(AUTH_MENTOR_KEY, JSON.stringify(data.mentor));
+        showAppShell();
+        fetchDashboardData("All");
+      } catch (err) {
+        errEl.textContent = err.message;
+        errEl.style.display = "block";
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Sign In Securely";
+      }
+    }
+
+    function handleAuthFailure(data) {
+      if (data && data.authError) {
+        logoutMentor(data.error || "Session expired. Please sign in again.");
+        return true;
+      }
+      return false;
+    }
+
+    // =========================================================
+    // NAVIGATION & GLOBAL REFRESH
+    // =========================================================
+    function refreshAll() {
+      formSchema = null;
+      fetchDashboardData(currentYearFilter);
+      if (currentView === "collect") loadLiveFormSchema();
+    }
+
+    function showError(msg) {
+      const el = document.getElementById("errorBanner");
+      el.textContent = msg;
+      el.style.display = "block";
+    }
+    function hideError() { document.getElementById("errorBanner").style.display = "none"; }
+
+    function switchView(viewName) {
+      currentView = viewName;
+      document.querySelectorAll(".view").forEach(v => v.classList.remove("active"));
+      document.querySelectorAll(".nav-btn").forEach(b => b.classList.remove("active"));
+      document.getElementById("view-" + viewName).classList.add("active");
+      document.getElementById("nav-" + viewName).classList.add("active");
+      document.getElementById("yearFilter").style.display = (viewName === "collect") ? "none" : "grid";
+      if (viewName === "collect" && !formSchema) loadLiveFormSchema();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function applyYearFilter(year, btnEl) {
+      currentYearFilter = year;
+      document.querySelectorAll(".segment-btn").forEach(b => b.classList.remove("active"));
+      btnEl.classList.add("active");
+      document.getElementById("profileContent").style.display = "none";
+      fetchDashboardData(year);
+    }
+
+    async function fetchDashboardData(year) {
+      hideError();
+      document.getElementById("globalLoader").style.display = "block";
+      document.querySelectorAll(".view").forEach(v => v.classList.remove("active"));
+
+      try {
+        const token = encodeURIComponent(getAuthToken());
+        const res = await fetch(`${API_URL}?action=dashboard&year=${encodeURIComponent(year)}&token=${token}`, {
+          method: "GET", redirect: "follow", credentials: "omit"
+        });
+        const data = await res.json();
+        if (handleAuthFailure(data)) return;
+        if (data.error) throw new Error(data.error);
+
+        dashboardData = data;
+        renderDashboard(data);
+        const m = getAuthMentor();
+        const nowStr = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+        document.getElementById("syncStatus").textContent = `${m ? m.name : "Mentor"} • Updated ${nowStr}`;
+      } catch (err) {
+        showError("Could not load data: " + err.message);
+      } finally {
+        document.getElementById("globalLoader").style.display = "none";
+        if (getAuthToken()) switchView(currentView);
+      }
+    }
+
+    // =========================================================
+    // NATURAL ODIA MESSAGES (UPCOMING REMINDERS + DEFAULTERS)
+    // =========================================================
+    const ODIA_FEE_NOTICE = "\n\nସୂଚନା: ଏଠାରେ ପ୍ରଦର୍ଶିତ ଶୁଳ୍କ (fee) ହେଉଛି ଆପଣଙ୍କ ପାଇଁ ପ୍ରଯୁଜ୍ୟ ପ୍ରକୃତ ଶୁଳ୍କ। ଶୁଳ୍କ ଢାଞ୍ଚାରେ କୌଣସି ପରିବର୍ତ୍ତନ କିମ୍ବା ପୁନର୍ଗଠନ କେବଳ ଚିନ୍ମୟ ସାର୍‌ଙ୍କ ସହ ସିଧାସଳଖ ଆଲୋଚନା ପରେ ହିଁ କରାଯାଇପାରିବ। ତାଙ୍କ ବ୍ୟତୀତ ଅନ୍ୟ କୌଣସି ବ୍ୟକ୍ତି ଏଭଳି ପରିବର୍ତ୍ତନ କରିପାରିବେ ନାହିଁ।";
+
+    function buildUrgencyMessage(r) {
+      const d = r.daysLeft;
+      const parent = r.parentName || "ଅଭିଭାବକ";
+      let body = "";
+      if (d === 1) {
+        body = `ଉତ୍କଳା PHYSICS – ଅନ୍ତିମ ଶୁଳ୍କ ସୂଚନା (ଆସନ୍ତାକାଲି ଶେଷ ତାରିଖ)\nନମସ୍କାର ${parent},\n${r.name} ଙ୍କର କିସ୍ତି #${r.instNo} (₹${r.dueAmt}) ଜମା କରିବାର ଶେଷ ତାରିଖ ଆସନ୍ତାକାଲି (${r.date}) ଅଟେ। ଦୟାକରି ତୁରନ୍ତ ଫିସ୍ ପୈଠ କରନ୍ତୁ। ଧନ୍ୟବାଦ!`;
+      } else if (d === 2) {
+        body = `ଉତ୍କଳା PHYSICS – ଜରୁରୀ ଶୁଳ୍କ ସୂଚନା (୨ ଦିନ ବାକି)\nନମସ୍କାର ${parent},\nଆଉ ମାତ୍ର ୨ ଦିନ ବାକି! ${r.name} ଙ୍କର କିସ୍ତି #${r.instNo} (₹${r.dueAmt}) ଜମା କରିବାର ଶେଷ ତାରିଖ ${r.date} ଅଟେ। ଦୟାକରି ଯଥାଶୀଘ୍ର ଶୁଳ୍କ ଜମା କରିବାକୁ ଅନୁରୋଧ। ଧନ୍ୟବାଦ!`;
+      } else if (d === 3) {
+        body = `ଉତ୍କଳା PHYSICS – ଗୁରୁତ୍ୱପୂର୍ଣ୍ଣ ଶୁଳ୍କ ସୂଚନା (୩ ଦିନ ବାକି)\nନମସ୍କାର ${parent},\n${r.name} ଙ୍କର କିସ୍ତି #${r.instNo} (₹${r.dueAmt}) ଜମା କରିବାକୁ ଆଉ ମାତ୍ର ୩ ଦିନ (${r.date}) ବାକି ଅଛି। ଶେଷ ମୁହୂର୍ତ୍ତର ଅସୁବିଧାରୁ ବଞ୍ଚିବା ପାଇଁ ଦୟାକରି ସମୟ ପୂର୍ବରୁ ଶୁଳ୍କ ଜମା କରନ୍ତୁ। ଧନ୍ୟବାଦ!`;
+      } else if (d === 7) {
+        body = `ଉତ୍କଳା PHYSICS – ଶୁଳ୍କ ସ୍ମାରକପତ୍ର (୭ ଦିନ ବାକି)\nନମସ୍କାର ${parent},\n${r.name} ଙ୍କର କିସ୍ତି #${r.instNo} (₹${r.dueAmt}) ଜମା କରିବାର ଶେଷ ତାରିଖ (${r.date}) କୁ ଆଉ ୭ ଦିନ ବାକି ଅଛି। ଦୟାକରି ନିର୍ଦ୍ଧାରିତ ସମୟ ମଧ୍ୟରେ ଶୁଳ୍କ ଜମା କରିବାକୁ ଅନୁରୋଧ। ଧନ୍ୟବାଦ!`;
+      } else if (d === 10) {
+        body = `ଉତ୍କଳା PHYSICS – ଅଗ୍ରୀମ ଶୁଳ୍କ ସୂଚନା\nନମସ୍କାର ${parent},\nଆପଣଙ୍କ ସୂଚନା ନିମନ୍ତେ ଜଣାଇ ଦିଆଯାଉଛି ଯେ ${r.name} ଙ୍କର କିସ୍ତି #${r.instNo} (₹${r.dueAmt}) ଆସନ୍ତା ୧୦ ଦିନ ପରେ ଅର୍ଥାତ୍ ${r.date} ତାରିଖରେ ଦେୟ ରହିଛି। ଆପଣଙ୍କ ସୁବିଧା ପାଇଁ ଏହା ଅଗ୍ରୀମ ଭାବେ ଜଣାଇ ଦିଆଗଲା। ଧନ୍ୟବାଦ!`;
+      } else if (d === 0) {
+        body = `ଉତ୍କଳା PHYSICS – ଆଜି ଶେଷ ତାରିଖ\nନମସ୍କାର ${parent},\n${r.name} ଙ୍କର କିସ୍ତି #${r.instNo} (₹${r.dueAmt}) ଜମା କରିବାର ଶେଷ ତାରିଖ ଆଜି (${r.date}) ଅଟେ। ଦୟାକରି ଆଜି ହିଁ ଶୁଳ୍କ ଜମା କରିବାକୁ ଅନୁରୋଧ। ଧନ୍ୟବାଦ!`;
+      } else {
+        body = `ଉତ୍କଳା PHYSICS – ଶୁଳ୍କ ସ୍ମାରକପତ୍ର\nନମସ୍କାର ${parent},\n${r.name} ଙ୍କର କିସ୍ତି #${r.instNo} (₹${r.dueAmt}) ଆସନ୍ତା ${d} ଦିନ ପରେ (${r.date}) ଦେୟ ରହିଛି। ଦୟାକରି ନିର୍ଦ୍ଧାରିତ ସମୟରେ ଶୁଳ୍କ ଜମା କରନ୍ତୁ। ଧନ୍ୟବାଦ!`;
+      }
+      return body + ODIA_FEE_NOTICE;
+    }
+
+    function buildDefaulterOdiaMessage(d) {
+      const parent = d.parentName || "ଅଭିଭାବକ";
+      const body = `ଉତ୍କଳା PHYSICS – ଜରୁରୀ ବକେୟା ଶୁଳ୍କ ସୂଚନା\nନମସ୍କାର ${parent},\nଆପଣଙ୍କୁ ଜଣାଇ ଦିଆଯାଉଛି ଯେ ${d.name} (${d.id}) ଙ୍କର ନିର୍ଦ୍ଧାରିତ ତାରିଖ ଅତିକ୍ରମ ହୋଇସାରିଛି ଏବଂ ବର୍ତ୍ତମାନ ₹${d.deficit} ବକେୟା ଶୁଳ୍କ ବାକି ରହିଛି (ମୋଟ ଦେୟ: ₹${d.totalDue}, ଜମା: ₹${d.totalPaid})। ଦୟାକରି ତୁରନ୍ତ ଏହି ବକେୟା ଶୁଳ୍କ ଜମା କରନ୍ତୁ। ଧନ୍ୟବାଦ!`;
+      return body + ODIA_FEE_NOTICE;
+    }
+
+    function getSentStorageKey() {
+      return "utkala_sent_" + new Date().toISOString().split("T")[0];
+    }
+    function getSentMap() {
+      try { return JSON.parse(localStorage.getItem(getSentStorageKey()) || "{}"); }
+      catch { return {}; }
+    }
+    function toggleMarkSent(key) {
+      const map = getSentMap();
+      map[key] = !map[key];
+      localStorage.setItem(getSentStorageKey(), JSON.stringify(map));
+      renderReminderList();
+      renderDefaulterList();
+    }
+    function markSentAuto(key) {
+      const map = getSentMap();
+      map[key] = true;
+      localStorage.setItem(getSentStorageKey(), JSON.stringify(map));
+      setTimeout(() => { renderReminderList(); renderDefaulterList(); }, 300);
+    }
+    function copyCustomText(msgEncoded, key) {
+      const msg = decodeURIComponent(msgEncoded);
+      navigator.clipboard.writeText(msg).then(() => {
+        if (key) markSentAuto(key);
+        alert("Odia reminder message copied!");
+      });
+    }
+
+    function filterReminders(mode, btnEl) {
+      currentReminderFilter = mode;
+      document.querySelectorAll("#reminderChips .chip").forEach(c => c.classList.remove("active"));
+      btnEl.classList.add("active");
+      renderReminderList();
+    }
+
+    function renderReminderList() {
+      if (!dashboardData) return;
+      const allRem = dashboardData.reminders || [];
+      const milestones = [10, 7, 3, 2, 1, 0];
+      const sentMap = getSentMap();
+
+      const todaysTriggers = allRem.filter(r => milestones.includes(r.daysLeft));
+      const unsentCount = todaysTriggers.filter(r => !sentMap["rem_" + r.id + "_" + r.instNo]).length;
+      const remBadge = document.getElementById("navReminderBadge");
+      remBadge.textContent = unsentCount;
+      remBadge.style.display = unsentCount > 0 ? "inline-block" : "none";
+
+      let list = allRem;
+      if (currentReminderFilter === "Milestones") list = todaysTriggers;
+      else if (currentReminderFilter !== "All10") list = allRem.filter(r => r.daysLeft === Number(currentReminderFilter));
+
+      document.getElementById("reminderCount").textContent = list.length;
+      const container = document.getElementById("reminderList");
+
+      if (list.length === 0) {
+        container.innerHTML = `<div class="empty-state">✅ No reminders scheduled for this filter today.</div>`;
+        return;
+      }
+
+      container.innerHTML = list.map(r => {
+        const key = "rem_" + r.id + "_" + r.instNo;
+        const isSent = !!sentMap[key];
+        const msg = buildUrgencyMessage(r);
+        const encMsg = encodeURIComponent(msg);
+        const cleanPhone = String(r.phone || "").replace(/\D/g, "");
+        const waPhone = cleanPhone.length === 10 ? "91" + cleanPhone : cleanPhone;
+        const waUrl = waPhone ? `https://wa.me/${waPhone}?text=${encMsg}` : "#";
+        const smsUrl = cleanPhone ? `sms:${cleanPhone}?body=${encMsg}` : "#";
+
+        let tier = "info", badgeClass = "badge-info", tagText = `${r.daysLeft} DAYS LEFT`;
+        if (r.daysLeft === 0) { tier = "critical"; badgeClass = "badge-critical"; tagText = "DUE TODAY"; }
+        else if (r.daysLeft === 1) { tier = "critical"; badgeClass = "badge-critical"; tagText = "1 DAY LEFT • FINAL"; }
+        else if (r.daysLeft === 2) { tier = "high"; badgeClass = "badge-high"; tagText = "2 DAYS LEFT • URGENT"; }
+        else if (r.daysLeft === 3) { tier = "medium"; badgeClass = "badge-medium"; tagText = "3 DAYS LEFT"; }
+
+        return `
+          <div class="item-card ${tier} ${isSent ? 'sent-done' : ''}">
+            <div class="item-top">
+              <div>
+                <a class="student-link" onclick="openStudentProfile('${r.id}')">${r.name}</a>
+                <div class="student-meta">${r.id} • Inst #${r.instNo} due <strong>${r.date}</strong></div>
+              </div>
+              <div class="text-right">
+                <span class="badge ${badgeClass}">${tagText}</span>
+                <div style="font-weight:800; color:var(--text); font-size:0.92rem; margin-top:3px;">₹${r.dueAmt}</div>
+              </div>
+            </div>
+            <div class="msg-preview">${msg}</div>
+            <div class="item-actions">
+              <div class="action-btns">
+                <a href="${waUrl}" target="_blank" class="btn-sm btn-wa" onclick="markSentAuto('${key}')">💬 WhatsApp</a>
+                <a href="${smsUrl}" class="btn-sm btn-sms" onclick="markSentAuto('${key}')">📩 SMS</a>
+                <button class="btn-sm btn-copy" onclick="copyCustomText('${encMsg}', '${key}')">📋 Copy</button>
+              </div>
+              <button class="btn-sm btn-done ${isSent ? 'checked' : ''}" onclick="toggleMarkSent('${key}')">
+                ${isSent ? '✓ Sent' : 'Mark Sent'}
+              </button>
+            </div>
+          </div>`;
+      }).join("");
+    }
+
+    // =========================================================
+    // LIVE GOOGLE FORM RENDERER & ANTI-SPOOFING SUBMITTER
+    // =========================================================
+    async function loadLiveFormSchema() {
+      hideError();
+      document.getElementById("formLoader").style.display = "block";
+      document.getElementById("collectFormCard").style.display = "none";
+      document.getElementById("receiptSuccessCard").style.display = "none";
+
+      try {
+        const token = encodeURIComponent(getAuthToken());
+        const res = await fetch(`${API_URL}?action=formSchema&token=${token}`, {
+          method: "GET", redirect: "follow", credentials: "omit"
+        });
+        const schema = await res.json();
+        if (handleAuthFailure(schema)) return;
+        if (schema.error) throw new Error(schema.error);
+
+        formSchema = schema;
+        renderDynamicForm(schema);
+        document.getElementById("collectFormCard").style.display = "block";
+      } catch (err) {
+        showError("Could not sync Google Form: " + err.message);
+      } finally {
+        document.getElementById("formLoader").style.display = "none";
+      }
+    }
+
+    function renderDynamicForm(schema) {
+      document.getElementById("liveFormTitle").textContent = schema.title || "Fee Collection Form";
+      document.getElementById("liveFormDesc").textContent = schema.description || "";
+      const container = document.getElementById("dynamicFieldsContainer");
+      const mentor = getAuthMentor();
+      const lockedEmail = mentor ? mentor.email : "";
+      const todayISO = new Date().toISOString().split("T")[0];
+
+      container.innerHTML = schema.fields.map(f => {
+        const reqStar = f.required ? `<span class="req">*</span>` : "";
+        const helpHtml = f.helpText ? `<div class="form-help">${f.helpText}</div>` : "";
+        const is1stYr = f.title.toLowerCase().includes("1st year student");
+        const is2ndYr = f.title.toLowerCase().includes("2nd year student");
+        const hiddenStyle = (is1stYr || is2ndYr) ? `style="display:none;"` : "";
+        const condAttr = is1stYr ? `data-cond="1st"` : (is2ndYr ? `data-cond="2nd"` : "");
+
+        let inputHtml = "";
+        if (f.type === "EMAIL" || f.title.toLowerCase().includes("email")) {
+          inputHtml = `<input type="email" class="form-input" data-title="${f.title}" value="${lockedEmail}" readonly required>
+            <div class="locked-hint">🔒 Locked to your signed-in mentor account (verified on server)</div>`;
+        } else if (f.type === "MULTIPLE_CHOICE") {
+          inputHtml = `<div class="radio-grid" data-mc-title="${f.title}">` +
+            f.choices.map(c => `<div class="radio-pill" onclick="selectMcChoice(this, '${escapeQuotes(f.title)}', '${escapeQuotes(c)}')">${c}</div>`).join("") +
+            `</div><input type="hidden" data-title="${f.title}" ${f.required ? "required" : ""}>`;
+        } else if (f.type === "LIST") {
+          inputHtml = `<select class="select-input" data-title="${f.title}" ${f.required ? "required" : ""}>
+            <option value="">-- Select --</option>
+            ${f.choices.map(c => `<option value="${c}">${c}</option>`).join("")}
+          </select>`;
+        } else if (f.type === "DATE") {
+          inputHtml = `<input type="date" class="form-input" data-title="${f.title}" value="${todayISO}" ${f.required ? "required" : ""}>`;
+        } else if (f.type === "PARAGRAPH_TEXT") {
+          inputHtml = `<textarea class="form-input" rows="2" data-title="${f.title}" placeholder="Enter details..." ${f.required ? "required" : ""}></textarea>`;
+        } else {
+          const isAmount = f.title.toLowerCase().includes("amount");
+          inputHtml = `<input type="${isAmount ? "number" : "text"}" class="form-input" data-title="${f.title}" placeholder="${isAmount ? "e.g. 10000" : ""}" ${f.required ? "required" : ""}>`;
+        }
+
+        return `<div class="form-group" ${condAttr} ${hiddenStyle}>
+          <label class="form-label">${f.title}${reqStar}</label>
+          ${helpHtml}
+          ${inputHtml}
+        </div>`;
+      }).join("");
+    }
+
+    function escapeQuotes(str) { return String(str).replace(/'/g, "\\'"); }
+
+    function selectMcChoice(el, title, value) {
+      const parent = el.parentElement;
+      parent.querySelectorAll(".radio-pill").forEach(p => p.classList.remove("selected"));
+      el.classList.add("selected");
+      parent.nextElementSibling.value = value;
+
+      if (title.toLowerCase().includes("academic year")) {
+        const g1 = document.querySelector('[data-cond="1st"]');
+        const g2 = document.querySelector('[data-cond="2nd"]');
+        if (g1 && g2) {
+          const s1 = g1.querySelector("select"), s2 = g2.querySelector("select");
+          if (value.includes("1st")) {
+            g1.style.display = "block"; g2.style.display = "none";
+            if (s1) s1.required = true;
+            if (s2) { s2.required = false; s2.value = ""; }
+          } else if (value.includes("2nd")) {
+            g1.style.display = "none"; g2.style.display = "block";
+            if (s2) s2.required = true;
+            if (s1) { s1.required = false; s1.value = ""; }
+          }
+        }
+      }
+    }
+
+    async function handleFeeSubmit(e) {
+      e.preventDefault();
+      hideError();
+      const form = document.getElementById("dynamicFeeForm");
+      const inputs = form.querySelectorAll("[data-title]");
+      const formData = {};
+
+      for (const inp of inputs) {
+        const group = inp.closest(".form-group");
+        if (group && group.style.display === "none") continue;
+        const title = inp.getAttribute("data-title");
+        const val = inp.value.trim();
+        if (inp.required && !val) { showError(`Please fill out "${title}".`); return; }
+        formData[title] = val;
+      }
+
+      const btn = document.getElementById("btnSubmitFee");
+      btn.disabled = true;
+      btn.textContent = "Recording Payment...";
+
+      try {
+        const res = await fetch(API_URL, {
+          method: "POST", redirect: "follow", credentials: "omit",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({
+            action: "submitFee",
+            token: getAuthToken(),
+            data: formData
+          })
+        });
+        const result = await res.json();
+        if (handleAuthFailure(result)) return;
+        if (!result.success) throw new Error(result.error || "Submission failed");
+
+        document.getElementById("collectFormCard").style.display = "none";
+        document.getElementById("receiptSuccessCard").style.display = "block";
+
+        const recText = (result.receipt && result.receipt.receiptText) ? result.receipt.receiptText : "Payment logged successfully.";
+        document.getElementById("generatedReceiptText").textContent = recText;
+
+        const phone = (result.receipt && result.receipt.parentPhone) ? String(result.receipt.parentPhone).replace(/\D/g, "") : "";
+        const waPhone = phone.length === 10 ? "91" + phone : phone;
+        document.getElementById("waReceiptLink").href = waPhone
+          ? `https://wa.me/${waPhone}?text=${encodeURIComponent(recText)}`
+          : `https://wa.me/?text=${encodeURIComponent(recText)}`;
+
+        fetchDashboardData(currentYearFilter);
+      } catch (err) {
+        showError("Submission failed: " + err.message);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Record Payment & Generate Receipt";
+      }
+    }
+
+    function copyReceiptText() {
+      navigator.clipboard.writeText(document.getElementById("generatedReceiptText").textContent)
+        .then(() => alert("Receipt copied! Paste it into WhatsApp."));
+    }
+
+    function resetCollectForm() {
+      document.getElementById("receiptSuccessCard").style.display = "none";
+      renderDynamicForm(formSchema);
+      document.getElementById("collectFormCard").style.display = "block";
+    }
+
+    // =========================================================
+    // DASHBOARD RENDERERS
+    // =========================================================
+    function renderDashboard(data) {
+      document.getElementById("monthHeader").textContent = data.monthName.toUpperCase() + " TARGETS";
+      const s = (data.filter === "+2 1st Year") ? data.stats.yr1 : (data.filter === "+2 2nd Year" ? data.stats.yr2 : data.stats.all);
+      const label = data.filter === "All" ? "Combined" : data.filter;
+
+      document.getElementById("filterBadge").textContent = label;
+      document.getElementById("lookupFilterLabel").textContent = label;
+      document.getElementById("stat-thisMonth").textContent = s.thisMonth;
+      document.getElementById("stat-overdue").textContent = s.overdue;
+      document.getElementById("stat-totalTarget").textContent = s.totalTarget;
+      document.getElementById("stat-collected").textContent = s.collected;
+      document.getElementById("stat-pctText").textContent = s.pct + "% Achieved";
+      document.getElementById("stat-progressBar").style.width = s.pct + "%";
+
+      document.getElementById("combinedBreakdown").style.display = data.filter === "All" ? "grid" : "none";
+      document.getElementById("yr1-coll").textContent = data.stats.yr1.collected;
+      document.getElementById("yr1-tgt").textContent = data.stats.yr1.totalTarget;
+      document.getElementById("yr1-pct").textContent = data.stats.yr1.pct;
+      document.getElementById("yr1-tm").textContent = data.stats.yr1.thisMonth;
+      document.getElementById("yr1-ov").textContent = data.stats.yr1.overdue;
+
+      document.getElementById("yr2-coll").textContent = data.stats.yr2.collected;
+      document.getElementById("yr2-tgt").textContent = data.stats.yr2.totalTarget;
+      document.getElementById("yr2-pct").textContent = data.stats.yr2.pct;
+      document.getElementById("yr2-tm").textContent = data.stats.yr2.thisMonth;
+      document.getElementById("yr2-ov").textContent = data.stats.yr2.overdue;
+
+      const defCount = data.defaulters.length;
+      document.getElementById("defaulterCount").textContent = defCount;
+      const badge = document.getElementById("navDefaulterBadge");
+      badge.textContent = defCount;
+      badge.style.display = defCount > 0 ? "inline-block" : "none";
+
+      renderReminderList();
+      renderDefaulterList();
+      renderRosterList();
+      filterStudentDropdown();
+    }
+
+    function buildWhatsAppLink(phone, name, deficit) {
+      const cleanPhone = String(phone).replace(/\D/g, "");
+      if (cleanPhone.length < 10) return "#";
+      const fullPhone = cleanPhone.length === 10 ? "91" + cleanPhone : cleanPhone;
+      const msg = deficit
+        ? `ନମସ୍କାର, ଉତ୍କଳା PHYSICS ତରଫରୁ ଜଣାଇ ଦିଆଯାଉଛି ଯେ ${name} ଙ୍କର ₹${deficit} ବକେୟା ଶୁଳ୍କ ବାକି ରହିଛି। ଦୟାକରି ଯଥାଶୀଘ୍ର ଏହି ବକେୟା ଶୁଳ୍କ ଜମା କରିବାକୁ ଅନୁରୋଧ। ଧନ୍ୟବାଦ!` + ODIA_FEE_NOTICE
+        : `ନମସ୍କାର, ଉତ୍କଳା PHYSICS ତରଫରୁ ${name} ଙ୍କ ସମ୍ପର୍କରେ ଯୋଗାଯୋଗ କରୁଛୁ।` + ODIA_FEE_NOTICE;
+      return `https://wa.me/${fullPhone}?text=${encodeURIComponent(msg)}`;
+    }
+
+    function renderDefaulterList() {
+      if (!dashboardData) return;
+      const q = document.getElementById("defaulterSearch").value.toLowerCase().trim();
+      const container = document.getElementById("defaulterList");
+      const sentMap = getSentMap();
+      const list = dashboardData.defaulters.filter(d => d.name.toLowerCase().includes(q) || d.id.toLowerCase().includes(q));
+
+      if (list.length === 0) {
+        container.innerHTML = `<div class="empty-state">✅ No overdue defaulters found.</div>`;
+        return;
+      }
+
+      container.innerHTML = list.map(d => {
+        const key = "def_" + d.id;
+        const isSent = !!sentMap[key];
+        let tier = "medium", badgeClass = "badge-medium";
+        if (d.rawDeficit >= 20000) { tier = "critical"; badgeClass = "badge-critical"; }
+        else if (d.rawDeficit >= 10000) { tier = "high"; badgeClass = "badge-high"; }
+
+        const msg = buildDefaulterOdiaMessage(d);
+        const encMsg = encodeURIComponent(msg);
+        const cleanPhone = String(d.phone || "").replace(/\D/g, "");
+        const waPhone = cleanPhone.length === 10 ? "91" + cleanPhone : cleanPhone;
+        const waUrl = waPhone ? `https://wa.me/${waPhone}?text=${encMsg}` : "#";
+        const smsUrl = cleanPhone ? `sms:${cleanPhone}?body=${encMsg}` : "#";
+
+        return `
+          <div class="item-card ${tier} ${isSent ? 'sent-done' : ''}">
+            <div class="item-top">
+              <div>
+                <a class="student-link" onclick="openStudentProfile('${d.id}')">${d.name}</a>
+                <div class="student-meta">${d.id} • <span class="badge badge-year">${d.year}</span> • 📞 <strong>${d.phone}</strong></div>
+              </div>
+              <div class="text-right">
+                <span class="badge ${badgeClass}">Deficit: ₹${d.deficit}</span>
+                <div class="student-meta">Paid ₹${d.totalPaid} / ₹${d.totalDue}</div>
+              </div>
+            </div>
+
+            <div class="msg-preview">${msg}</div>
+
+            <div class="item-actions">
+              <div class="action-btns">
+                <a href="${waUrl}" target="_blank" class="btn-sm btn-wa" onclick="markSentAuto('${key}')">💬 WhatsApp</a>
+                <a href="${smsUrl}" class="btn-sm btn-sms" onclick="markSentAuto('${key}')">📩 SMS</a>
+                <button class="btn-sm btn-copy" onclick="copyCustomText('${encMsg}', '${key}')">📋 Copy</button>
+                <a href="tel:${d.phone}" class="btn-sm btn-call">📞 Call</a>
+              </div>
+              <button class="btn-sm btn-done ${isSent ? 'checked' : ''}" onclick="toggleMarkSent('${key}')">
+                ${isSent ? '✓ Sent' : 'Mark Sent'}
+              </button>
+            </div>
+          </div>`;
+      }).join("");
+    }
+
+    function filterRoster(status, btnEl) {
+      currentRosterStatus = status;
+      document.querySelectorAll("#rosterChips .chip").forEach(c => c.classList.remove("active"));
+      btnEl.classList.add("active");
+      renderRosterList();
+    }
+
+    function renderRosterList() {
+      if (!dashboardData) return;
+      const container = document.getElementById("targetList");
+      const list = dashboardData.monthTargets.filter(t => currentRosterStatus === "All" ? true : t.status === currentRosterStatus);
+      document.getElementById("targetCount").textContent = list.length;
+
+      if (list.length === 0) {
+        container.innerHTML = `<div class="empty-state">No installments matching this filter for the current month.</div>`;
+        return;
+      }
+      container.innerHTML = list.map(t => `
+        <div class="item-card roster">
+          <div class="item-top">
+            <div>
+              <a class="student-link" onclick="openStudentProfile('${t.id}')">${t.name}</a>
+              <div class="student-meta">${t.id} • Inst #${t.instNo} due <strong>${t.date}</strong></div>
+            </div>
+            <div class="text-right">
+              <div style="font-weight:800; color:var(--primary); font-size:0.98rem;">₹${t.targetAmt}</div>
+              <span class="badge ${t.status === 'Paid' ? 'badge-paid' : 'badge-pending'}">${t.status}</span>
+            </div>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    function filterStudentDropdown() {
+      if (!dashboardData) return;
+      const q = document.getElementById("studentSearch").value.toLowerCase().trim();
+      const select = document.getElementById("studentSelect");
+      const currentVal = select.value;
+      const filtered = dashboardData.students.filter(s => s.label.toLowerCase().includes(q));
+      select.innerHTML = `<option value="">-- Choose Student (${filtered.length}) --</option>` +
+        filtered.map(s => `<option value="${s.id}">${s.label}</option>`).join("");
+      if (filtered.some(s => s.id === currentVal)) select.value = currentVal;
+    }
+
+    function openStudentProfile(studentId) {
+      switchView("profile");
+      document.getElementById("studentSearch").value = "";
+      filterStudentDropdown();
+      document.getElementById("studentSelect").value = studentId;
+      loadIndividualProfile();
+    }
+
+    async function loadIndividualProfile() {
+      const sId = document.getElementById("studentSelect").value;
+      if (!sId) { document.getElementById("profileContent").style.display = "none"; return; }
+      hideError();
+      document.getElementById("profileLoader").style.display = "block";
+      document.getElementById("profileContent").style.display = "none";
+
+      try {
+        const token = encodeURIComponent(getAuthToken());
+        const res = await fetch(`${API_URL}?action=student&id=${encodeURIComponent(sId)}&token=${token}`, {
+          method: "GET", redirect: "follow", credentials: "omit"
+        });
+        const data = await res.json();
+        if (handleAuthFailure(data)) return;
+        if (data.error) throw new Error(data.error);
+
+        document.getElementById("i-name").textContent = data.profile.studentName;
+        document.getElementById("i-id").textContent = data.profile.studentId;
+        document.getElementById("i-parent").textContent = data.profile.parentName;
+        document.getElementById("i-year").textContent = data.profile.year || "N/A";
+        document.getElementById("i-total").textContent = data.summary.totalFee;
+        document.getElementById("i-paid").textContent = data.summary.totalPaid;
+        document.getElementById("i-balance").textContent = data.summary.balance;
+        document.getElementById("i-nextDate").textContent = data.summary.nextDate;
+        document.getElementById("i-nextAmount").textContent = data.summary.nextAmount;
+
+        const waUrl = buildWhatsAppLink(data.profile.parentPhone, data.profile.studentName, null);
+        document.getElementById("i-contactBar").innerHTML = `
+          <span class="student-meta">📞 <strong>${data.profile.parentPhone}</strong></span>
+          <div class="action-btns">
+            <a href="${waUrl}" target="_blank" class="btn-sm btn-wa">WhatsApp</a>
+            <a href="tel:${data.profile.parentPhone}" class="btn-sm btn-call">Call</a>
+          </div>`;
+
+        document.getElementById("i-scheduleBody").innerHTML = data.schedule.map(sc => `
+          <tr>
+            <td><strong>#${sc.instNo}</strong></td>
+            <td>${sc.date}</td>
+            <td><strong>₹${sc.amount}</strong></td>
+            <td class="text-right"><span class="badge ${sc.status === 'Paid' ? 'badge-paid' : 'badge-pending'}">${sc.status}</span></td>
+          </tr>`).join("");
+
+        const histBody = document.getElementById("i-historyBody");
+        const noHist = document.getElementById("i-noHistory");
+        if (data.history.length === 0) {
+          histBody.innerHTML = ""; noHist.style.display = "block";
+        } else {
+          noHist.style.display = "none";
+          histBody.innerHTML = data.history.map(tx => `
+            <tr>
+              <td style="white-space:nowrap;">${tx.date}</td>
+              <td><span class="badge badge-year">${tx.mode}</span></td>
+              <td style="color:var(--muted); font-size:0.75rem;">${tx.remarks}</td>
+              <td class="text-right" style="font-weight:700; color:var(--success); white-space:nowrap;">₹${tx.amount}</td>
+            </tr>`).join("");
+        }
+        document.getElementById("profileContent").style.display = "block";
+      } catch (err) {
+        showError("Could not load student profile: " + err.message);
+      } finally {
+        document.getElementById("profileLoader").style.display = "none";
+      }
+    }
+  </script>
+</body>
+</html>
